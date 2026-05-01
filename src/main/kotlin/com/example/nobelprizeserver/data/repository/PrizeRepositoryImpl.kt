@@ -119,9 +119,12 @@ class PrizeRepositoryImpl : PrizeRepository {
         }
     }
 
+    // в файле PrizeRepositoryImpl.kt
     private fun getLaureatesByPrizeId(conn: java.sql.Connection, prizeId: Int): List<Laureate> {
         val laureates = mutableListOf<Laureate>()
-        conn.prepareStatement("SELECT id, full_name, motivation FROM laureates WHERE prize_id = ?").use { stmt ->
+        conn.prepareStatement(
+            "SELECT id, full_name, motivation, birth_country FROM laureates WHERE prize_id = ?"
+        ).use { stmt ->
             stmt.setInt(1, prizeId)
             stmt.executeQuery().use { rs ->
                 while (rs.next()) {
@@ -130,7 +133,7 @@ class PrizeRepositoryImpl : PrizeRepository {
                             id = rs.getInt("id").toString(),
                             fullName = rs.getString("full_name"),
                             motivation = rs.getString("motivation"),
-                            birthCountry = null
+                            birthCountry = rs.getString("birth_country") ?: "Unknown"
                         )
                     )
                 }
